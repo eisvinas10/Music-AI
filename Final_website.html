@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI & the Music Industry — A Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f5f0;
+    --card-bg: #1a1a1a;
+    --border: #333;
+    --muted: #888;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0;
+    line-height: 1.6;
+    font-size: 16px;
+  }
+
+  /* ── STICKY NAV ── */
+  .sticky-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,10,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1rem 0 1.5rem;
+    display: flex;
+    align-items: center;
+  }
+  .nav-scroll {
+    flex: 1;
+    overflow-x: auto;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .nav-scroll::-webkit-scrollbar { height: 0; }
+  .sticky-nav ul {
+    list-style: none;
+    display: flex;
+    gap: 0;
+  }
+  .theme-toggle {
+    flex-shrink: 0;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0.28rem 0.6rem;
+    font-size: 15px;
+    border-radius: 50px;
+    line-height: 1;
+    margin-left: 0.75rem;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .theme-toggle:hover {
+    background: var(--card-bg);
+    color: var(--white);
+    border-color: var(--muted);
+  }
+  .sticky-nav ul li a {
+    display: block;
+    padding: 0.7rem 0.85rem;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.15s, border-color 0.15s;
+    border-bottom: 2px solid transparent;
+  }
+  .sticky-nav ul li a:hover {
+    color: var(--white);
+    border-bottom-color: var(--white);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--black);
+    padding: 2.5rem 2rem 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-meta {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+  .hero-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(40px, 10vw, 78px);
+    line-height: 0.95;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+  }
+  .badge {
+    display: inline-block;
+    border: 1px solid var(--white);
+    border-radius: 50px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    vertical-align: middle;
+    margin-left: 10px;
+    position: relative;
+    top: -5px;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: #aaa;
+    margin-top: 1.25rem;
+    max-width: 540px;
+    line-height: 1.6;
+  }
+
+  /* ── TEASER CARDS ── */
+  .teaser-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .teaser-card {
+    padding: 1.25rem 1.5rem;
+    border-right: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--white);
+    display: block;
+    transition: background 0.15s;
+  }
+  .teaser-card:last-child { border-right: none; }
+  .teaser-card:hover { background: var(--card-bg); }
+  .teaser-icon { font-size: 22px; margin-bottom: 0.4rem; display: block; }
+  .teaser-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+  .teaser-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 18px;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  /* ── INTRO ── */
+  .intro-section {
+    position: relative;
+    overflow: hidden;
+    min-height: 260px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .intro-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.1) 0%, rgba(10,10,10,0.92) 100%),
+                #141414;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 90px;
+    color: #1c1c1c;
+    letter-spacing: -8px;
+    user-select: none;
+  }
+  .intro-content {
+    position: relative;
+    z-index: 2;
+    padding: 2rem;
+    width: 100%;
+  }
+  .intro-label {
+    font-family: 'Anton', sans-serif;
+    font-size: 36px;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    margin-bottom: 1rem;
+  }
+  .intro-text {
+    font-size: 16px;
+    color: #ccc;
+    line-height: 1.7;
+    max-width: 580px;
+  }
+  .intro-text + .intro-text { margin-top: 0.75rem; }
+
+  /* ── DIVIDER ── */
+  .noise-bar {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #fff 0px, #fff 2px, transparent 2px, transparent 6px);
+    opacity: 0.05;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    padding: 2.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-question {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(32px, 8vw, 50px);
+    text-transform: uppercase;
+    line-height: 1;
+    letter-spacing: -0.5px;
+    text-align: right;
+  }
+  .section-label {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(28px, 7vw, 44px);
+    text-transform: uppercase;
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+
+  /* ── ETHICAL ISSUES ── */
+  .issues-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .issue-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem;
+  }
+  .issue-icon {
+    font-size: 22px;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .issue-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+  }
+  .issue-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── STAKEHOLDERS ── */
+  .stakeholders-row {
+    display: flex;
+    gap: 0;
+    margin-top: 1.5rem;
+  }
+  .stakeholder {
+    flex: 1;
+    text-align: center;
+    padding: 1rem 0.4rem;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .stakeholder:not(:last-child) { border-right: none; }
+  .stakeholder:hover, .stakeholder.active {
+    background: var(--white);
+    color: var(--black);
+  }
+  .stakeholder-icon { font-size: 20px; display: block; margin-bottom: 0.35rem; }
+  .stakeholder-name {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .stakeholder-panel {
+    margin-top: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--card-bg);
+  }
+  .stakeholder-summary {
+    padding: 1.1rem 1.25rem;
+    font-size: 15px;
+    color: #ccc;
+    line-height: 1.65;
+    border-bottom: 1px solid var(--border);
+  }
+  .stakeholder-expand-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .stakeholder-expand {
+    padding: 1rem 1.25rem;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .stakeholder-expand:first-child { border-right: 1px solid var(--border); }
+  .expand-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+
+  /* ── PERSONA ── */
+  .persona-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .persona-card {
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    padding: 1.5rem;
+  }
+  .persona-card h3 {
+    font-family: 'Anton', sans-serif;
+    font-size: 22px;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+  .persona-sub {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #777;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #ddd;
+  }
+  .persona-card p {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.65;
+    margin-bottom: 0.5rem;
+  }
+  .persona-card p:last-child { margin-bottom: 0; }
+
+  /* ── DEEPER DIVE ── */
+  .deeper-dive-content {
+    margin-top: 2rem;
+  }
+  .deeper-dive-content p {
+    font-size: 16px;
+    color: #ccc;
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+  .pull-quote {
+    border-left: 3px solid var(--white);
+    padding: 0.75rem 1.25rem;
+    margin: 1.75rem 0;
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(20px, 4vw, 28px);
+    text-transform: uppercase;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+
+  /* ── OPTIONS FOR ACTION ── */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .option-block {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .option-header {
+    padding: 1.25rem 1.5rem;
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .option-header:hover { background: #222; }
+  .option-num {
+    font-family: 'Anton', sans-serif;
+    font-size: 38px;
+    color: var(--muted);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .option-title-wrap { flex: 1; }
+  .option-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(17px, 3.5vw, 22px);
+    text-transform: uppercase;
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+  }
+  .lens-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .lens-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    padding: 2px 9px;
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    color: var(--muted);
+  }
+  .option-toggle {
+    font-size: 18px;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .option-toggle.open { transform: rotate(180deg); }
+  .option-body {
+    padding: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .option-body.open { display: block; }
+  .option-desc {
+    font-size: 16px;
+    color: #ccc;
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+  }
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .pros, .cons {
+    background: #111;
+    border-radius: 4px;
+    padding: 1rem 1.1rem;
+  }
+  .pc-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .pros .pc-label { color: #72c172; }
+  .cons .pc-label { color: #c17272; }
+  .pros-cons ul {
+    list-style: none;
+    font-size: 13px;
+    color: #999;
+    line-height: 1.5;
+  }
+  .pros-cons ul li {
+    padding: 0.25rem 0 0.25rem 1rem;
+    position: relative;
+  }
+  .pros-cons ul li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: #555;
+  }
+  .who-affects {
+    background: #111;
+    border-radius: 4px;
+    padding: 1rem 1.1rem;
+    font-size: 14px;
+    color: #999;
+    line-height: 1.6;
+  }
+  .who-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+
+  /* ── DISCUSSION QUESTIONS ── */
+  .discussion-list {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .discussion-item {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+  }
+  .discussion-num {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .discussion-item p:last-child {
+    font-size: 16px;
+    color: #ccc;
+    line-height: 1.65;
+  }
+  .share-cta {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 1rem 1.5rem;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+  }
+
+  /* ── QUIZ ── */
+  .quiz-header { margin-bottom: 1.5rem; }
+  .quiz-headline {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(28px, 7vw, 44px);
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-instructions { font-size: 15px; color: var(--muted); }
+
+  /* progress row */
+  .quiz-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--card-bg);
+    margin-bottom: 1.5rem;
+  }
+  .quiz-steps { display: flex; align-items: center; gap: 0; }
+  .quiz-step {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .quiz-step.active  { background: var(--white); color: var(--black); border-color: var(--white); }
+  .quiz-step.done    { border-color: #555; color: #555; }
+  .quiz-step-line    { width: 18px; height: 1px; background: var(--border); flex-shrink: 0; }
+  .quiz-counter {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-left: 1rem;
+  }
+
+  /* card */
+  .quiz-card {
+    background: var(--white);
+    color: var(--black);
+    border-radius: 6px;
+    padding: 1.5rem;
+  }
+  @keyframes quizSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .quiz-card-entering { animation: quizSlideIn 0.25s ease; }
+  .quiz-q {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(16px, 3.5vw, 20px);
+    text-transform: uppercase;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .quiz-options {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .quiz-options li {
+    font-size: 15px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    padding: 10px 12px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    transition: background 0.12s;
+    color: #333;
+    line-height: 1.4;
+  }
+  .quiz-options li:hover { background: #f0f0ee; }
+  .quiz-options li.correct { background: #d4f5d4; color: #1a4d1a; border-color: #4a9a4a; }
+  .quiz-options li.wrong   { background: #fde8e8; color: #7a1a1a; border-color: #c46a6a; }
+  .quiz-options li.disabled { pointer-events: none; }
+  .quiz-options li.disabled:not(.correct):not(.wrong) { opacity: 0.5; }
+  .opt-letter {
+    font-weight: 700;
+    font-size: 12px;
+    width: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .quiz-feedback {
+    margin-top: 0.85rem;
+    font-size: 13px;
+    color: #444;
+    padding: 0.6rem 0.85rem;
+    background: #f0f0ee;
+    border-radius: 4px;
+    display: none;
+    line-height: 1.5;
+  }
+
+  /* next / retry buttons */
+  .quiz-next {
+    display: none;
+    width: 100%;
+    margin-top: 1.1rem;
+    padding: 0.8rem 1.5rem;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    border-radius: 4px;
+    font-family: 'Anton', sans-serif;
+    font-size: 17px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .quiz-next:hover { opacity: 0.8; }
+
+  /* result panel */
+  .quiz-result {
+    display: none;
+    margin-top: 0;
+    padding: 2rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card-bg);
+    text-align: center;
+  }
+  .quiz-result h3 {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(28px, 7vw, 42px);
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+  }
+  .result-score-display {
+    font-family: 'Anton', sans-serif;
+    font-size: 72px;
+    line-height: 1;
+    letter-spacing: -2px;
+    padding: 1rem 0 0.75rem;
+  }
+  .quiz-result .result-msg {
+    font-size: 16px;
+    color: #ccc;
+    line-height: 1.6;
+    max-width: 440px;
+    margin: 0 auto 1.25rem;
+  }
+  .quiz-result .result-link {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .quiz-result a { color: var(--white); }
+  .quiz-retry {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.6rem 1.5rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .quiz-retry:hover { background: var(--border); color: var(--white); }
+
+  /* ── FOOTER ── */
+  .footer {
+    padding: 2rem 2rem 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: end;
+    border-top: 1px solid var(--border);
+  }
+  .footer-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(32px, 8vw, 52px);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .footer-right {
+    text-align: right;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .footer-right strong {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+  /* ── SOURCES SECTION ── */
+  .sources-section {
+    padding: 2.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sources-intro {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 0.75rem;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  /* tab strip */
+  .source-tabs {
+    display: flex;
+    margin-top: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .source-tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.85rem 0.4rem;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .source-tab:not(:last-child) { border-right: none; }
+  .source-tab:hover, .source-tab.active {
+    background: var(--white);
+    color: var(--black);
+  }
+  .source-tab-icon { font-size: 18px; display: block; margin-bottom: 0.3rem; }
+  .source-tab-name {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+
+  /* panels */
+  .source-panel { display: none; }
+  .source-panel.active { display: block; }
+  .sources-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .source-item {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .source-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s;
+  }
+  .source-link:hover { background: var(--card-bg); }
+  .source-org {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+  .source-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.35;
+    margin-bottom: 0.5rem;
+    flex: 1;
+  }
+  .source-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+  }
+  .source-arrow {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* ── PLAYLIST ── */
+  .playlist-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 0.75rem;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+  .playlist-embed {
+    margin-top: 1.5rem;
+  }
+
+  /* ── PERSONA IMAGE ── */
+  .persona-img {
+    width: 100%;
+    display: block;
+    border-radius: 6px;
+    margin-top: 1.25rem;
+    border: 1px solid var(--border);
+  }
+
+  /* ── LIGHT MODE ── */
+  body.light {
+    background: #f5f5f0;
+    color: #111;
+    --muted: #5a5a5a;  /* darkened for WCAG AA on light bg */
+  }
+  body.light .sticky-nav {
+    background: rgba(245,245,240,0.96);
+    border-bottom-color: #ccc;
+  }
+  body.light .sticky-nav ul li a { color: #5a5a5a; }
+  body.light .sticky-nav ul li a:hover { color: #111; border-bottom-color: #111; }
+  body.light .theme-toggle { border-color: #ccc; color: #5a5a5a; }
+  body.light .theme-toggle:hover { background: #e4e4df; color: #111; border-color: #5a5a5a; }
+  body.light .playlist-sub { color: #5a5a5a; }
+  body.light .hero { background: #f5f5f0; border-bottom-color: #ccc; }
+  body.light .hero-meta { color: #5a5a5a; }
+  body.light .badge { border-color: #333; color: #333; }
+  body.light .hero-sub { color: #444; }
+  body.light .teaser-row { border-bottom-color: #ccc; }
+  body.light .teaser-card { color: #111; border-right-color: #ccc; border-bottom-color: #ccc; }
+  body.light .teaser-card:hover { background: #e8e8e3; }
+  body.light .teaser-label { color: #5a5a5a; }
+  body.light .intro-bg {
+    background: linear-gradient(to bottom, rgba(245,245,240,0.1) 0%, rgba(245,245,240,0.92) 100%), #e4e4df;
+    color: #ccc;
+  }
+  body.light .intro-label { color: #111; }
+  body.light .intro-text { color: #444; }
+  body.light .noise-bar {
+    background: repeating-linear-gradient(90deg, #333 0px, #333 2px, transparent 2px, transparent 6px);
+  }
+  body.light .section { border-bottom-color: #ccc; }
+  body.light .section-question, body.light .section-label { color: #111; }
+  body.light .issue-item { background: #e8e8e3; border-color: #ccc; }
+  body.light .issue-label { color: #111; }
+  body.light .issue-desc { color: #555; }
+  body.light .stakeholder { border-color: #ccc; }
+  body.light .stakeholder:hover, body.light .stakeholder.active { background: #111; color: #f5f5f0; }
+  body.light .stakeholder-panel { background: #e8e8e3; border-color: #ccc; }
+  body.light .stakeholder-summary { color: #444; border-bottom-color: #ccc; }
+  body.light .stakeholder-expand { color: #444; }
+  body.light .stakeholder-expand:first-child { border-right-color: #ccc; }
+  body.light .expand-title { color: #111; }
+  body.light .persona-card { background: #fff; border: 1px solid #ccc; }
+  body.light .persona-img { border-color: #ccc; }
+  body.light .deeper-dive-content p { color: #444; }
+  body.light .pull-quote { border-left-color: #111; color: #111; }
+  body.light .option-block { border-color: #ccc; }
+  body.light .option-header { background: #e8e8e3; }
+  body.light .option-header:hover { background: #ddd; }
+  body.light .option-num { color: #5a5a5a; }
+  body.light .option-title { color: #111; }
+  body.light .option-toggle { color: #5a5a5a; }
+  body.light .lens-tag { border-color: #ccc; color: #5a5a5a; }
+  body.light .option-body { border-top-color: #ccc; }
+  body.light .option-desc { color: #444; }
+  body.light .pros, body.light .cons { background: #e4e4df; }
+  body.light .pros-cons ul { color: #555; }
+  body.light .pros-cons ul li::before { color: #5a5a5a; }
+  body.light .who-affects { background: #e4e4df; color: #444; }
+  body.light .who-label { color: #111; }
+  body.light .discussion-item { border-color: #ccc; }
+  body.light .discussion-num { color: #5a5a5a; }
+  body.light .discussion-item p:last-child { color: #444; }
+  body.light .share-cta { color: #5a5a5a; border-color: #ccc; }
+  body.light .quiz-instructions { color: #5a5a5a; }
+  body.light .quiz-progress { background: #e8e8e3; border-color: #ccc; }
+  body.light .quiz-step { border-color: #ccc; color: #5a5a5a; }
+  body.light .quiz-step.active { background: #111; color: #f5f5f0; border-color: #111; }
+  body.light .quiz-step.done { border-color: #5a5a5a; color: #5a5a5a; }
+  body.light .quiz-step-line { background: #ccc; }
+  body.light .quiz-counter { color: #5a5a5a; }
+  body.light .quiz-card { background: #fff; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  body.light .quiz-next { background: #111; color: #f5f5f0; }
+  body.light .quiz-retry { border-color: #ccc; color: #5a5a5a; }
+  body.light .quiz-retry:hover { background: #e4e4df; color: #111; }
+  body.light .quiz-result { background: #e8e8e3; border-color: #ccc; }
+  body.light .quiz-result h3 { color: #111; }
+  body.light .quiz-result p { color: #444; }
+  body.light .quiz-result a { color: #111; }
+  body.light .sources-section { border-bottom-color: #ccc; }
+  body.light .sources-intro { color: #5a5a5a; }
+  body.light .source-tab { border-color: #ccc; }
+  body.light .source-tab:hover, body.light .source-tab.active { background: #111; color: #f5f5f0; }
+  body.light .source-item { border-color: #ccc; }
+  body.light .source-link:hover { background: #e8e8e3; }
+  body.light .source-org { color: #5a5a5a; }
+  body.light .source-title { color: #111; }
+  body.light .source-desc { color: #555; }
+  body.light .source-arrow { color: #5a5a5a; }
+  body.light .footer { border-top-color: #ccc; }
+  body.light .footer-title { color: #111; }
+  body.light .footer-right { color: #5a5a5a; }
+  body.light .footer-right strong { color: #111; }
+
+  /* ── SKIP LINK ── */
+  .skip-link {
+    position: absolute;
+    top: -3rem;
+    left: 1rem;
+    z-index: 200;
+    background: var(--white);
+    color: var(--black);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: top 0.15s;
+    white-space: nowrap;
+  }
+  .skip-link:focus { top: 0.5rem; outline: 2px solid var(--black); }
+  body.light .skip-link { background: #111; color: #f5f5f0; }
+  body.light .skip-link:focus { outline-color: #f5f5f0; }
+
+  /* ── FOCUS VISIBLE ── */
+  :focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  body.light :focus-visible { outline-color: #111; }
+  .sticky-nav ul li a:focus-visible { outline-offset: -4px; }
+  .stakeholder:focus-visible,
+  .source-tab:focus-visible  { outline-offset: -3px; }
+  .quiz-options li:focus-visible { outline-offset: -2px; }
+
+  /* ── REDUCED MOTION ── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 600px) {
+    .hero {
+      padding: 1.75rem 1.25rem 1.5rem;
+    }
+    .badge {
+      display: block;
+      margin-left: 0;
+      margin-top: 0.5rem;
+      top: 0;
+      width: fit-content;
+    }
+    .teaser-row {
+      grid-template-columns: 1fr;
+    }
+    .teaser-card {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .teaser-card:last-child {
+      border-bottom: none;
+    }
+    .intro-content {
+      padding: 1.5rem 1.25rem;
+    }
+    .section {
+      padding: 1.75rem 1.25rem;
+    }
+    .stakeholders-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+    .stakeholder {
+      border: none !important;
+      background: var(--black);
+      border-radius: 0;
+    }
+    .stakeholder-expand-row {
+      grid-template-columns: 1fr;
+    }
+    .stakeholder-expand:first-child {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .persona-layout {
+      grid-template-columns: 1fr;
+    }
+    .option-header {
+      padding: 1rem 1.1rem;
+    }
+    .option-body {
+      padding: 1.1rem 1.1rem 1.25rem;
+    }
+    .pros-cons {
+      grid-template-columns: 1fr;
+    }
+    .footer {
+      grid-template-columns: 1fr;
+      padding: 1.5rem 1.25rem 2rem;
+      gap: 1rem;
+    }
+    .footer-right {
+      text-align: left;
+    }
+    .sources-section {
+      padding: 1.75rem 1.25rem;
+    }
+    .sources-grid {
+      grid-template-columns: 1fr;
+    }
+    body.light .stakeholders-row {
+      background: #ccc;
+      border-color: #ccc;
+    }
+    body.light .stakeholder {
+      background: #f5f5f0;
+    }
+    .source-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .source-tab {
+      border: none !important;
+      background: var(--black);
+      border-radius: 0;
+    }
+    .sources-grid {
+      grid-template-columns: 1fr;
+    }
+    body.light .source-tabs {
+      background: #ccc;
+      border-color: #ccc;
+    }
+    body.light .source-tab {
+      background: #f5f5f0;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav" aria-label="Site navigation">
+  <div class="nav-scroll">
+    <ul>
+      <li><a href="#intro">Introduction</a></li>
+      <li><a href="#ethical-issues">Ethical Issues</a></li>
+      <li><a href="#stakeholders">Stakeholders</a></li>
+      <li><a href="#options">Options for Action</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+  </div>
+  <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle colour theme" aria-pressed="false">☀</button>
+</nav>
+
+<main id="main-content">
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-meta">Will Lapinski & Eisvinas Almanaitis — Ethics Case Study</p>
+  <h1 class="hero-title">
+    Your Favorite<br>Song Might Not<br>Be Real<br>Anymore<span class="badge">Case Study</span>
+  </h1>
+  <p class="hero-sub">Artists are angry, lawyers are scrambling, and nobody has clean answers yet. This is what's actually at stake when AI meets the music industry.</p>
+</div>
+
+<!-- TEASER CARDS -->
+<div class="teaser-row">
+  <a href="#stakeholders" class="teaser-card">
+    <span class="teaser-icon" aria-hidden="true">🎸</span>
+    <p class="teaser-label">Explore</p>
+    <p class="teaser-title">Stakeholders</p>
+  </a>
+  <a href="#options" class="teaser-card">
+    <span class="teaser-icon" aria-hidden="true">⚖️</span>
+    <p class="teaser-label">Analyze</p>
+    <p class="teaser-title">Options for Action</p>
+  </a>
+  <a href="#quiz" class="teaser-card">
+    <span class="teaser-icon" aria-hidden="true">🎧</span>
+    <p class="teaser-label">Test Yourself</p>
+    <p class="teaser-title">Interactive Quiz</p>
+  </a>
+</div>
+
+<!-- INTRO -->
+<div class="intro-section" id="intro">
+  <div class="intro-bg" aria-hidden="true">♩ ♪ ♫ ♬</div>
+  <div class="intro-content">
+    <h2 class="intro-label">Introduction</h2>
+    <p class="intro-text">The rise of AI has brought multiple ethical considerations to light. The creative industry is among the most affected, and AI in music is one of the pain points that artists have to battle against. Though they are not the only ones upset — labels, listeners, and legislators have all expressed concerns. The technology that now can produce polished songs in seconds was most of the time trained on copyrighted music made by humans. This can lead to AI producing songs that mimic or resemble a specific artist and their music.</p>
+    <p class="intro-text">Our case study looks at what happens when AI collides with the music world. We cover how these tools actually work, who's using them, and what it means when an AI track sounds suspiciously like a copyrighted song — or worse, gets passed off as real and makes money on Spotify. Artists are angry, lawyers are scrambling, and nobody has clean answers yet. The goal here is to lay it all out so visitors can understand what's actually at stake and make up their own minds.</p>
+  </div>
+</div>
+
+<div class="noise-bar" aria-hidden="true"></div>
+
+<!-- LISTEN ALONG -->
+<div class="section" id="playlist">
+  <h2 class="section-label">Listen<br>Along</h2>
+  <p class="playlist-sub">Playlist filled with AI covers - learn what AI music sounds like.</p>
+  <div class="playlist-embed">
+    <iframe data-testid="embed-iframe" title="AI Music Case Study playlist on Spotify" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/4m2hrMFF65XqSP7m4bMkjB?utm_source=generator&theme=0" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+  </div>
+</div>
+
+<!-- ETHICAL ISSUES -->
+<div class="section" id="ethical-issues">
+  <h2 class="section-question">What are the<br>main ethical<br>issues?</h2>
+  <div class="issues-grid">
+    <div class="issue-item">
+      <span class="issue-icon" aria-hidden="true">©</span>
+      <p class="issue-label">Copyright & Intellectual Property</p>
+      <p class="issue-desc">If an AI is trained on an artist's music without permission and then produces something that sounds like them — same style, same vibe, maybe the same melody — the original artist has a real grievance. It gets worse when that AI track ends up on streaming platforms and earns money.</p>
+    </div>
+    <div class="issue-item">
+      <span class="issue-icon" aria-hidden="true">👁</span>
+      <p class="issue-label">Transparency & Deception</p>
+      <p class="issue-desc">Most listeners have no idea they're hearing AI music. People build real emotional connections to music, and they deserve to know what they're actually listening to — especially when they're paying for it.</p>
+    </div>
+    <div class="issue-item">
+      <span class="issue-icon" aria-hidden="true">💸</span>
+      <p class="issue-label">Economic Harm to Musicians</p>
+      <p class="issue-desc">Producing a song used to take time, skill, and money. With AI, it costs almost nothing. That creates a wildly uneven playing field for artists who've spent years building their craft, threatening everyone who works in the ecosystem around them.</p>
+    </div>
+    <div class="issue-item">
+      <span class="issue-icon" aria-hidden="true">🔓</span>
+      <p class="issue-label">Exploitation of Vulnerable Listeners</p>
+      <p class="issue-desc">Older or less tech-savvy listeners are especially at risk of being misled. They might spend money on AI-generated content with no real understanding of what it is.</p>
+    </div>
+    <div class="issue-item">
+      <span class="issue-icon" aria-hidden="true">🌍</span>
+      <p class="issue-label">Environmental Cost</p>
+      <p class="issue-desc">Running and training large AI models takes enormous computing power. The energy and hardware costs are real, even if they're invisible to most users.</p>
+    </div>
+  </div>
+</div>
+
+<!-- STAKEHOLDERS -->
+<div class="section" id="stakeholders">
+  <h2 class="section-label">Who are the<br>stakeholders?</h2>
+  <div class="stakeholders-row" role="tablist" aria-label="Stakeholder perspectives">
+    <div class="stakeholder active" role="tab" id="stk-tab-artists" data-key="artists" aria-selected="true" tabindex="0" aria-controls="stakeholder-panel" onclick="selectStakeholder(this)" onkeydown="stakeholderKeydown(event,this)">
+      <span class="stakeholder-icon" aria-hidden="true">🎸</span>
+      <span class="stakeholder-name">Artists</span>
+    </div>
+    <div class="stakeholder" role="tab" id="stk-tab-listeners" data-key="listeners" aria-selected="false" tabindex="-1" aria-controls="stakeholder-panel" onclick="selectStakeholder(this)" onkeydown="stakeholderKeydown(event,this)">
+      <span class="stakeholder-icon" aria-hidden="true">🎧</span>
+      <span class="stakeholder-name">Listeners</span>
+    </div>
+    <div class="stakeholder" role="tab" id="stk-tab-labels" data-key="labels" aria-selected="false" tabindex="-1" aria-controls="stakeholder-panel" onclick="selectStakeholder(this)" onkeydown="stakeholderKeydown(event,this)">
+      <span class="stakeholder-icon" aria-hidden="true">💿</span>
+      <span class="stakeholder-name">Music Labels</span>
+    </div>
+    <div class="stakeholder" role="tab" id="stk-tab-developers" data-key="developers" aria-selected="false" tabindex="-1" aria-controls="stakeholder-panel" onclick="selectStakeholder(this)" onkeydown="stakeholderKeydown(event,this)">
+      <span class="stakeholder-icon" aria-hidden="true">🤖</span>
+      <span class="stakeholder-name">AI Developers</span>
+    </div>
+    <div class="stakeholder" role="tab" id="stk-tab-legal" data-key="legal" aria-selected="false" tabindex="-1" aria-controls="stakeholder-panel" onclick="selectStakeholder(this)" onkeydown="stakeholderKeydown(event,this)">
+      <span class="stakeholder-icon" aria-hidden="true">⚖️</span>
+      <span class="stakeholder-name">Legal System</span>
+    </div>
+  </div>
+  <div class="stakeholder-panel" role="tabpanel" id="stakeholder-panel" aria-labelledby="stk-tab-artists" tabindex="0">
+    <div class="stakeholder-summary" id="stakeholder-summary"></div>
+    <div class="stakeholder-expand-row">
+      <div class="stakeholder-expand">
+        <p class="expand-title">Impact</p>
+        <p id="stakeholder-impact"></p>
+      </div>
+      <div class="stakeholder-expand">
+        <p class="expand-title">Interests</p>
+        <p id="stakeholder-interests"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEEPER DIVE -->
+<div class="section" id="deeper-dive">
+  <h2 class="section-label" style="text-align:right">Deeper<br>Dive</h2>
+  <div class="deeper-dive-content">
+    <p>AI music tools work by training large models on enormous amounts of existing music. The model learns patterns — melody, rhythm, how instruments sound together — and uses those patterns to generate new audio. Some tools go further and can clone a specific artist's voice using recordings of them. The result can be almost impossible for an average listener to tell apart from the real thing.</p>
+
+    <div class="pull-quote">"An AI could produce something that sounds exactly like Taylor Swift — and there might be no legal remedy."</div>
+
+    <p>The copyright question is genuinely murky. U.S. copyright law protects specific recordings and compositions, but it doesn't protect "style." That means an AI could produce something that sounds exactly like a famous artist and there might be no legal remedy, unless it reproduces an actual lyric or melody. Courts are starting to work through these cases, but nothing definitive has been decided yet.</p>
+
+    <p>Streaming platforms have removed some AI tracks, but enforcement is inconsistent. Platforms make money on every stream regardless of whether the music is human-made, so they don't have a strong incentive to crack down.</p>
+
+    <p>The money side of this is worth understanding. Streaming pays fractions of a cent per play. AI-generated tracks cost almost nothing to make and can be uploaded at scale, which means they can generate real revenue while working musicians earn barely anything from the same system. Some researchers believe AI music already makes up a notable chunk of what's on major platforms, though exact numbers are hard to pin down.</p>
+
+    <div class="pull-quote">"Synthesizers and Auto-Tune still had a human at the center. With AI, humans are optional."</div>
+
+    <p>Public opinion is all over the place. Many artists and fans are furious. Others argue AI is just the next step in music production technology — the same way synthesizers and Auto-Tune were once controversial. The counterargument is that those tools still had a human at the center. With AI, humans are optional.</p>
+  </div>
+</div>
+
+<!-- OPTIONS FOR ACTION -->
+<div class="section" id="options">
+  <h2 class="section-label">Options<br>for Action</h2>
+  <div class="options-list">
+
+    <div class="option-block">
+      <div class="option-header" role="button" tabindex="0" aria-expanded="true" aria-controls="option-body-1" onclick="toggleOption(this)" onkeydown="optionKeydown(event,this)">
+        <span class="option-num" aria-hidden="true">01</span>
+        <div class="option-title-wrap">
+          <p class="option-title">Mandatory Disclosure for AI Music</p>
+          <div class="lens-tags">
+            <span class="lens-tag">Rights Lens</span>
+            <span class="lens-tag">Care Lens</span>
+          </div>
+        </div>
+        <span class="option-toggle open" aria-hidden="true">▾</span>
+      </div>
+      <div class="option-body open" id="option-body-1">
+        <p class="option-desc">Platforms and regulators could require that any AI-generated music be clearly labeled wherever it's distributed or streamed — Spotify, Apple Music, social media, everywhere.</p>
+        <div class="pros-cons">
+          <div class="pros">
+            <p class="pc-label">Pros</p>
+            <ul>
+              <li>Gives listeners information to make their own choices</li>
+              <li>Doesn't ban AI music outright</li>
+              <li>Platforms already review uploads — implementation isn't starting from scratch</li>
+              <li>Lets the market respond once people know what they're listening to</li>
+            </ul>
+          </div>
+          <div class="cons">
+            <p class="pc-label">Cons</p>
+            <ul>
+              <li>Hard to enforce — anyone can claim their music is human-made</li>
+              <li>Doesn't pay artists back for having their style copied</li>
+              <li>Doesn't address the training data issue at all</li>
+            </ul>
+          </div>
+        </div>
+        <div class="who-affects">
+          <p class="who-label">Who it affects</p>
+          Listeners gain real transparency. Artists get some protection against reputational damage from bad AI imitations. Developers face new compliance requirements but can keep working. Labels have a clearer basis for legal action when violations happen.
+        </div>
+      </div>
+    </div>
+
+    <div class="option-block">
+      <div class="option-header" role="button" tabindex="0" aria-expanded="false" aria-controls="option-body-2" onclick="toggleOption(this)" onkeydown="optionKeydown(event,this)">
+        <span class="option-num" aria-hidden="true">02</span>
+        <div class="option-title-wrap">
+          <p class="option-title">Consent & Compensation for Training Data</p>
+          <div class="lens-tags">
+            <span class="lens-tag">Justice Lens</span>
+          </div>
+        </div>
+        <span class="option-toggle" aria-hidden="true">▾</span>
+      </div>
+      <div class="option-body" id="option-body-2">
+        <p class="option-desc">Governments or platforms could require AI developers to get explicit permission from artists before using their music to train a model — and to pay them when that permission is granted. This would work similarly to how music licensing already works for other uses.</p>
+        <div class="pros-cons">
+          <div class="pros">
+            <p class="pc-label">Pros</p>
+            <ul>
+              <li>Goes after the actual root of the problem</li>
+              <li>Mirrors how intellectual property works everywhere else</li>
+              <li>Artists get fair compensation for the value their work provides</li>
+              <li>Creates a path for AI development that doesn't depend on taking without asking</li>
+            </ul>
+          </div>
+          <div class="cons">
+            <p class="pc-label">Cons</p>
+            <ul>
+              <li>Complicated to implement, both technically and legally</li>
+              <li>Smaller AI companies might not be able to afford licensing</li>
+              <li>Could slow innovation</li>
+              <li>International enforcement is a serious challenge</li>
+            </ul>
+          </div>
+        </div>
+        <div class="who-affects">
+          <p class="who-label">Who it affects</p>
+          Artists and labels gain meaningful control and compensation. Developers face higher costs but get legal clarity. Listeners benefit from a healthier creative ecosystem in the long run.
+        </div>
+      </div>
+    </div>
+
+    <div class="option-block">
+      <div class="option-header" role="button" tabindex="0" aria-expanded="false" aria-controls="option-body-3" onclick="toggleOption(this)" onkeydown="optionKeydown(event,this)">
+        <span class="option-num" aria-hidden="true">03</span>
+        <div class="option-title-wrap">
+          <p class="option-title">Voluntary Industry Framework</p>
+          <div class="lens-tags">
+            <span class="lens-tag">Community Lens</span>
+          </div>
+        </div>
+        <span class="option-toggle" aria-hidden="true">▾</span>
+      </div>
+      <div class="option-body" id="option-body-3">
+        <p class="option-desc">Instead of new laws, the music industry — labels, platforms, and AI developers together — could negotiate a shared set of standards. Platforms like Spotify would enforce them as a condition of access: AI music gets labeled, training data gets licensed, and a share of streaming revenue flows back to artists whose styles were used.</p>
+        <div class="pros-cons">
+          <div class="pros">
+            <p class="pc-label">Pros</p>
+            <ul>
+              <li>Faster than waiting for legislation</li>
+              <li>People inside the industry understand technical realities better than lawmakers</li>
+              <li>More flexible as technology keeps changing</li>
+              <li>Avoids rules that get outdated within a year</li>
+            </ul>
+          </div>
+          <div class="cons">
+            <p class="pc-label">Cons</p>
+            <ul>
+              <li>Only works if powerful players actually follow the framework</li>
+              <li>Smaller or offshore AI companies have no reason to participate</li>
+              <li>Without legal teeth, enforcement is wishful thinking</li>
+              <li>Labels may shape terms to benefit themselves over artists</li>
+            </ul>
+          </div>
+        </div>
+        <div class="who-affects">
+          <p class="who-label">Who it affects</p>
+          Big labels get a seat at the table and can push for favorable terms. Independent artists may end up left out. AI developers who sign on gain legitimacy. Listeners see gradual improvement, slowly.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DISCUSSION QUESTIONS -->
+<div class="section" id="discussion">
+  <h2 class="section-label">Discussion<br>Questions</h2>
+  <div class="discussion-list">
+    <div class="discussion-item">
+      <p class="discussion-num">Question 01</p>
+      <p>If an AI produces a song that sounds exactly like a famous artist but doesn't reproduce anything copyrightable, is that still an ethical violation even if it's legal? Why or why not?</p>
+    </div>
+    <div class="discussion-item">
+      <p class="discussion-num">Question 02</p>
+      <p>Listeners who enjoy AI music argue they should be free to listen to whatever they want. How do we weigh that freedom against the harm AI music causes to working musicians?</p>
+    </div>
+    <div class="discussion-item">
+      <p class="discussion-num">Question 03</p>
+      <p>Labels hold the legal rights to most commercial music, but they didn't make it. Should artists or labels have the primary say over how music gets used in AI training? Does the current setup actually give artists enough control?</p>
+    </div>
+    <div class="discussion-item">
+      <p class="discussion-num">Question 04</p>
+      <p>Some people argue AI music opens up creativity for people without traditional musical training. Does that benefit justify the harm to professional musicians — and who even gets to decide that?</p>
+    </div>
+    <div class="discussion-item">
+      <p class="discussion-num">Question 05</p>
+      <p>How should the law handle AI music that's used to impersonate or defame a real artist — like releasing a fake song under their name with offensive lyrics? Is existing law enough, or do we need something new?</p>
+    </div>
+  </div>
+  <div class="share-cta">Share these questions with a friend and see where you disagree.</div>
+</div>
+
+<!-- QUIZ -->
+<div class="section" id="quiz">
+  <div class="quiz-header">
+    <h2 class="quiz-headline">How Much Do You Know About AI in Music?</h2>
+    <p class="quiz-instructions">Five questions, one at a time — your final score at the end.</p>
+  </div>
+
+  <div class="quiz-progress">
+    <div class="quiz-steps">
+      <span class="quiz-step active" id="step-1">1</span>
+      <span class="quiz-step-line"></span>
+      <span class="quiz-step" id="step-2">2</span>
+      <span class="quiz-step-line"></span>
+      <span class="quiz-step" id="step-3">3</span>
+      <span class="quiz-step-line"></span>
+      <span class="quiz-step" id="step-4">4</span>
+      <span class="quiz-step-line"></span>
+      <span class="quiz-step" id="step-5">5</span>
+    </div>
+    <span class="quiz-counter" id="quiz-counter" aria-live="polite" aria-atomic="true">Question 1 of 5</span>
+  </div>
+
+  <div class="quiz-card quiz-card-entering" id="qcard-1">
+    <p class="quiz-q" id="q1-label">Q1: What does U.S. copyright law protect when it comes to music?</p>
+    <ul class="quiz-options" id="q1" role="group" aria-labelledby="q1-label">
+      <li role="button" tabindex="0" onclick="answer(this,'q1',false,'Copyright does not protect musical style or sound — only specific recorded expressions.',1)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">A</span> An artist's overall musical style and sound</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q1',true,'Correct. Copyright covers specific recordings and compositions — not style. That\'s why an AI can legally imitate an artist\'s sound without clear legal remedy.',1)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">B</span> Specific recordings and compositions, but not "style"</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q1',false,'Copyright does not protect production techniques.',1)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">C</span> The production techniques used to create a song</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q1',false,'Copyright covers far more than just lyrics.',1)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">D</span> Song lyrics only</li>
+    </ul>
+    <div class="quiz-feedback" id="q1-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button class="quiz-next" id="qnext-1" onclick="nextQuestion(2)">Next Question →</button>
+  </div>
+
+  <div class="quiz-card" id="qcard-2" style="display:none">
+    <p class="quiz-q" id="q2-label">Q2: The viral AI song "Heart on My Sleeve" — imitating Drake — was taken down by which company?</p>
+    <ul class="quiz-options" id="q2" role="group" aria-labelledby="q2-label">
+      <li role="button" tabindex="0" onclick="answer(this,'q2',false,'Spotify removed it from its platform, but the takedown was demanded by Universal Music Group.',2)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">A</span> Spotify</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q2',true,'Correct. Universal Music Group pressured streaming platforms to remove the track, claiming it violated their artists\' rights.',2)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">B</span> Universal Music Group</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q2',false,'The AI developer did not initiate the removal — it was the label.',2)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">C</span> The AI developer who created it</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q2',false,'Drake did not directly initiate the takedown request.',2)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">D</span> Drake himself</li>
+    </ul>
+    <div class="quiz-feedback" id="q2-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button class="quiz-next" id="qnext-2" onclick="nextQuestion(3)">Next Question →</button>
+  </div>
+
+  <div class="quiz-card" id="qcard-3" style="display:none">
+    <p class="quiz-q" id="q3-label">Q3: Approximately how many tracks are uploaded to Spotify every single day?</p>
+    <ul class="quiz-options" id="q3" role="group" aria-labelledby="q3-label">
+      <li role="button" tabindex="0" onclick="answer(this,'q3',false,'The actual number is far higher — and growing. A significant portion is believed to be AI-generated.',3)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">A</span> About 5,000</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q3',false,'Still too low. Spotify receives enormous volumes of new music daily.',3)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">B</span> About 20,000</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q3',true,'Correct. Roughly 100,000 tracks are uploaded to Spotify per day. A significant and growing share are believed to be AI-generated.',3)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">C</span> Around 100,000</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q3',false,'Close, but the real estimate is closer to 100,000 per day.',3)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">D</span> About 50,000</li>
+    </ul>
+    <div class="quiz-feedback" id="q3-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button class="quiz-next" id="qnext-3" onclick="nextQuestion(4)">Next Question →</button>
+  </div>
+
+  <div class="quiz-card" id="qcard-4" style="display:none">
+    <p class="quiz-q" id="q4-label">Q4: Why don't streaming platforms have a strong financial incentive to crack down on AI music?</p>
+    <ul class="quiz-options" id="q4" role="group" aria-labelledby="q4-label">
+      <li role="button" tabindex="0" onclick="answer(this,'q4',false,'Platforms don\'t invest directly in AI music production themselves.',4)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">A</span> They invest heavily in producing AI music themselves</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q4',true,'Correct. Platforms earn revenue from every stream regardless of whether the music is human-made — giving them little financial motivation to filter AI content.',4)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">B</span> They earn money on every stream whether or not the music is human-made</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q4',false,'AI music actually costs almost nothing to produce, making it cheaper to distribute, not more expensive.',4)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">C</span> AI music costs more to distribute than human-made music</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q4',false,'Platforms pay the same fractions-of-a-cent royalties regardless of how music was made.',4)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">D</span> They pay higher royalties for AI-generated content</li>
+    </ul>
+    <div class="quiz-feedback" id="q4-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button class="quiz-next" id="qnext-4" onclick="nextQuestion(5)">Next Question →</button>
+  </div>
+
+  <div class="quiz-card" id="qcard-5" style="display:none">
+    <p class="quiz-q" id="q5-label">Q5: What makes AI voice-cloning particularly troubling from an ethical standpoint?</p>
+    <ul class="quiz-options" id="q5" role="group" aria-labelledby="q5-label">
+      <li role="button" tabindex="0" onclick="answer(this,'q5',false,'Voice cloning isn\'t about instruments — it replicates a real person\'s voice specifically.',5)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">A</span> It makes instruments sound unnaturally perfect</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q5',false,'Voice cloning actually makes AI music much harder to detect, not easier.',5)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">B</span> It makes AI music easier for listeners to detect</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q5',true,'Correct. AI can clone a specific artist\'s voice so convincingly that average listeners cannot tell it from real recordings — enabling impersonation, reputation damage, and fraud.',5)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">C</span> It can replicate a specific artist's voice to a degree indistinguishable from real recordings</li>
+      <li role="button" tabindex="0" onclick="answer(this,'q5',false,'Voice cloning is legally murky and does enable real harm — it is far from a settled or harmless issue.',5)" onkeydown="answerKeydown(event,this)"><span class="opt-letter">D</span> It is fully legal and causes no demonstrable harm</li>
+    </ul>
+    <div class="quiz-feedback" id="q5-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+    <button class="quiz-next" id="qnext-5" onclick="showQuizResult()">See My Score →</button>
+  </div>
+
+  <div class="quiz-result" id="quiz-result" aria-live="assertive">
+    <h3 id="result-headline"></h3>
+    <div class="result-score-display" id="result-score-display"></div>
+    <p class="result-msg" id="result-text"></p>
+    <p class="result-link">Ready to go deeper? <a href="#options">Review the Options for Action →</a></p>
+    <button class="quiz-retry" onclick="location.reload()">Try Again</button>
+  </div>
+</div>
+
+<!-- SOURCES & FURTHER READING -->
+<div class="sources-section" id="sources">
+  <h2 class="section-label">Sources &<br>Further Reading</h2>
+  <p class="sources-intro">Browse by stakeholder to find resources most relevant to your perspective.</p>
+
+  <!-- Tab strip -->
+  <div class="source-tabs" role="tablist" aria-label="Sources by stakeholder">
+    <div class="source-tab active" role="tab" id="src-tab-artists" data-tab="artists" aria-selected="true" tabindex="0" aria-controls="panel-artists" onclick="selectSourceTab(this)" onkeydown="sourceTabKeydown(event,this)">
+      <span class="source-tab-icon" aria-hidden="true">🎸</span>
+      <span class="source-tab-name">Artists</span>
+    </div>
+    <div class="source-tab" role="tab" id="src-tab-listeners" data-tab="listeners" aria-selected="false" tabindex="-1" aria-controls="panel-listeners" onclick="selectSourceTab(this)" onkeydown="sourceTabKeydown(event,this)">
+      <span class="source-tab-icon" aria-hidden="true">🎧</span>
+      <span class="source-tab-name">Listeners</span>
+    </div>
+    <div class="source-tab" role="tab" id="src-tab-labels" data-tab="labels" aria-selected="false" tabindex="-1" aria-controls="panel-labels" onclick="selectSourceTab(this)" onkeydown="sourceTabKeydown(event,this)">
+      <span class="source-tab-icon" aria-hidden="true">💿</span>
+      <span class="source-tab-name">Labels</span>
+    </div>
+    <div class="source-tab" role="tab" id="src-tab-developers" data-tab="developers" aria-selected="false" tabindex="-1" aria-controls="panel-developers" onclick="selectSourceTab(this)" onkeydown="sourceTabKeydown(event,this)">
+      <span class="source-tab-icon" aria-hidden="true">🤖</span>
+      <span class="source-tab-name">Developers</span>
+    </div>
+    <div class="source-tab" role="tab" id="src-tab-legal" data-tab="legal" aria-selected="false" tabindex="-1" aria-controls="panel-legal" onclick="selectSourceTab(this)" onkeydown="sourceTabKeydown(event,this)">
+      <span class="source-tab-icon" aria-hidden="true">⚖️</span>
+      <span class="source-tab-name">Legal</span>
+    </div>
+  </div>
+
+  <!-- Artists -->
+  <div class="source-panel active" role="tabpanel" id="panel-artists" aria-labelledby="src-tab-artists" tabindex="0">
+    <div class="sources-grid">
+      <div class="source-item">
+        <a class="source-link" href="https://www.rollingstone.com/music/music-features/" target="_blank" rel="noopener">
+          <p class="source-org">Rolling Stone</p>
+          <p class="source-title">The Music Industry's AI Problem (2023)</p>
+          <p class="source-desc">First-hand accounts from working musicians on how AI-generated tracks are flooding the same charts they've spent careers trying to reach.</p>
+          <span class="source-arrow">Visit Rolling Stone ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://futureofmusic.org" target="_blank" rel="noopener">
+          <p class="source-org">Future of Music Coalition</p>
+          <p class="source-title">AI Policy Resources for Musicians</p>
+          <p class="source-desc">Advocacy tools and policy explainers built specifically for working musicians navigating the legal and economic threat of AI music generation.</p>
+          <span class="source-arrow">Visit FMC ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://www.npr.org/music" target="_blank" rel="noopener">
+          <p class="source-org">NPR Music</p>
+          <p class="source-title">Artists Speak Out on AI and Their Craft</p>
+          <p class="source-desc">Coverage of how independent and major-label artists are publicly responding to voice cloning, style imitation, and the erosion of streaming income.</p>
+          <span class="source-arrow">Visit NPR Music ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listeners -->
+  <div class="source-panel" role="tabpanel" id="panel-listeners" aria-labelledby="src-tab-listeners" tabindex="0">
+    <div class="sources-grid">
+      <div class="source-item">
+        <a class="source-link" href="https://pitchfork.com/news/" target="_blank" rel="noopener">
+          <p class="source-org">Pitchfork</p>
+          <p class="source-title">Heart on My Sleeve and the AI Music Crisis (2023)</p>
+          <p class="source-desc">The Drake-and-The Weeknd AI track that went viral — what it revealed about how listeners relate to authenticity and why platforms struggled to respond.</p>
+          <span class="source-arrow">Visit Pitchfork ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://www.theguardian.com/music" target="_blank" rel="noopener">
+          <p class="source-org">The Guardian</p>
+          <p class="source-title">Can You Actually Tell If a Song Was Made by AI?</p>
+          <p class="source-desc">A listener-focused explainer on how convincing AI music has become — and what it means that most people can't distinguish it from human-made recordings.</p>
+          <span class="source-arrow">Visit The Guardian ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://newsroom.spotify.com" target="_blank" rel="noopener">
+          <p class="source-org">Spotify Newsroom</p>
+          <p class="source-title">Our Approach to AI-Generated Music</p>
+          <p class="source-desc">Spotify's public statements on how they handle AI content on their platform — including labeling policies, artist protection measures, and what they won't say.</p>
+          <span class="source-arrow">Visit Spotify Newsroom ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Music Labels -->
+  <div class="source-panel" role="tabpanel" id="panel-labels" aria-labelledby="src-tab-labels" tabindex="0">
+    <div class="sources-grid">
+      <div class="source-item">
+        <a class="source-link" href="https://www.reuters.com/technology/" target="_blank" rel="noopener">
+          <p class="source-org">Reuters</p>
+          <p class="source-title">Universal Music Group v. AI Music Platforms (ongoing)</p>
+          <p class="source-desc">Coverage of the ongoing litigation between major labels and AI companies over unauthorized use of copyrighted recordings as training data.</p>
+          <span class="source-arrow">Visit Reuters Technology ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://www.ifpi.org" target="_blank" rel="noopener">
+          <p class="source-org">IFPI</p>
+          <p class="source-title">Global Music Report: AI and the Recording Industry</p>
+          <p class="source-desc">Annual industry data tracking AI's economic impact on recorded music — streaming revenue, market share, and how labels are positioning themselves in AI licensing negotiations.</p>
+          <span class="source-arrow">Visit IFPI ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://www.billboard.com" target="_blank" rel="noopener">
+          <p class="source-org">Billboard</p>
+          <p class="source-title">How Major Labels Are Navigating AI Licensing</p>
+          <p class="source-desc">Inside the deals — and disputes — between record companies and AI music developers, including which labels are licensing and which are suing.</p>
+          <span class="source-arrow">Visit Billboard ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Developers -->
+  <div class="source-panel" role="tabpanel" id="panel-developers" aria-labelledby="src-tab-developers" tabindex="0">
+    <div class="sources-grid">
+      <div class="source-item">
+        <a class="source-link" href="https://www.technologyreview.com" target="_blank" rel="noopener">
+          <p class="source-org">MIT Technology Review</p>
+          <p class="source-title">Inside the Race to Build AI Music Tools</p>
+          <p class="source-desc">Technical and business overview of how generative music AI works, who's building the leading tools, and what decisions go into training data collection.</p>
+          <span class="source-arrow">Visit MIT Tech Review ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://www.wired.com" target="_blank" rel="noopener">
+          <p class="source-org">Wired</p>
+          <p class="source-title">Generative AI and the Music It Makes</p>
+          <p class="source-desc">Profiles of the companies behind Suno, Udio, and other AI music platforms — their design choices, the ethical debates they're in, and what they argue in their defence.</p>
+          <span class="source-arrow">Visit Wired ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://arxiv.org" target="_blank" rel="noopener">
+          <p class="source-org">arXiv</p>
+          <p class="source-title">Generative Models for Music: Research Overview</p>
+          <p class="source-desc">Pre-print research papers covering the technical foundations of AI music generation — architecture, training approaches, and open questions researchers are still working through.</p>
+          <span class="source-arrow">Browse arXiv ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal System -->
+  <div class="source-panel" role="tabpanel" id="panel-legal" aria-labelledby="src-tab-legal" tabindex="0">
+    <div class="sources-grid">
+      <div class="source-item">
+        <a class="source-link" href="https://www.copyright.gov/ai/" target="_blank" rel="noopener">
+          <p class="source-org">U.S. Copyright Office</p>
+          <p class="source-title">Copyright and Artificial Intelligence — 2023 Inquiry</p>
+          <p class="source-desc">The official federal inquiry into how copyright law applies to AI — covering training data, authorship, and what the law does and doesn't protect as it stands.</p>
+          <span class="source-arrow">Read report ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://www.eff.org/issues/ai" target="_blank" rel="noopener">
+          <p class="source-org">Electronic Frontier Foundation</p>
+          <p class="source-title">AI and Copyright Law</p>
+          <p class="source-desc">Digital rights analysis covering fair use arguments for AI training, authorship debates, and what stronger protections would mean for innovation and access.</p>
+          <span class="source-arrow">Read EFF's analysis ↗</span>
+        </a>
+      </div>
+      <div class="source-item">
+        <a class="source-link" href="https://harvardlawreview.org" target="_blank" rel="noopener">
+          <p class="source-org">Harvard Law Review</p>
+          <p class="source-title">Artificial Intelligence and Authorship</p>
+          <p class="source-desc">Legal scholarship examining who owns AI-generated work, how courts are likely to rule as test cases proceed, and what legislative changes would actually fix the gap.</p>
+          <span class="source-arrow">Visit Harvard Law Review ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</main>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    <h2 class="footer-title">Thank you<br>for reading.</h2>
+  </div>
+  <div class="footer-right">
+    <strong>Contact</strong>
+    lapins1@stolaf.edu<br>
+    almana1@stolaf.edu
+  </div>
+</div>
+
+<p style="text-align:left; font-size:13px; color:var(--muted); padding:1rem 2rem 1.5rem;">We acknowledge the irony that parts of this very website are made using AI. While music is an artform that is at the core of the human experience, we view a website as a commodity, essential for representation in the digital age. We see a clear distinction between the two, but if you disagree, we can certainly discuss it!</p>
+
+<script>
+  /* ── THEME TOGGLE ── */
+  function toggleTheme() {
+    const isLight = document.body.classList.toggle('light');
+    const btn = document.getElementById('theme-toggle');
+    btn.textContent = isLight ? '☽' : '☀';
+    btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+    try { localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch(e) {}
+  }
+  (function() {
+    try {
+      if (localStorage.getItem('theme') === 'light') {
+        document.body.classList.add('light');
+        const btn = document.getElementById('theme-toggle');
+        btn.textContent = '☽';
+        btn.setAttribute('aria-pressed', 'true');
+      }
+    } catch(e) {}
+  })();
+
+  /* ── STAKEHOLDER DATA ── */
+  const stakeholderData = {
+    artists: {
+      summary: "Artists are the people who actually make music — the bedroom producers, the touring performers, everyone in between. They're at the center of this issue because their voices, their melodies, and their creative choices are what AI models are learning from, often without their knowledge.",
+      impact: "Their music can be scraped into training datasets without permission or pay. AI can then clone their style — or their actual voice — and produce songs that damage their reputation or pull streams away from their real work.",
+      interests: "Any serious discussion has to start with the artist's right to control their own creative output. They need consent over training data, fair compensation, and protection against AI-generated impersonation."
+    },
+    listeners: {
+      summary: "Listeners are the ones who decide what succeeds in music. They stream, buy, and share — and many of them feel a genuine personal connection to the artists they follow. That connection is part of what makes this issue complicated.",
+      impact: "Many feel genuinely cheated when they find out they've been emotionally investing in AI content without realizing it. Older or less tech-literate listeners are especially vulnerable to being misled.",
+      interests: "Any solution has to account for a huge range of people with very different needs and levels of tech familiarity. Listeners need real transparency about what they're actually hearing."
+    },
+    labels: {
+      summary: "Labels are the business side of the music industry. They sign artists, pay for recordings, handle distribution, and critically, hold the legal rights to most commercial music.",
+      impact: "They're impacted when their copyrighted catalog gets used to train AI, and when AI music steals listener attention from their releases.",
+      interests: "That said, labels aren't purely victims here. Some have already explored licensing deals with AI companies, and their financial interests don't always line up with what's best for the artists on their rosters. Any real solution needs to keep those two things separate."
+    },
+    developers: {
+      summary: "This includes the engineers, researchers, and companies building AI music tools. Many genuinely believe AI music democratizes creativity — letting people without formal training make music for the first time.",
+      impact: "AI companies are under growing legal and regulatory pressure, and their incentive structures tend to reward speed over careful ethical thinking.",
+      interests: "The question isn't whether they're contributing something valuable — it's whether they're taking responsibility for the harm their tools cause to the people whose work made them possible."
+    },
+    legal: {
+      summary: "This means IP lawyers, judges, and policymakers trying to apply copyright law to something it was never designed for. Can an AI infringe copyright? If it does, who's liable: the developer, the person who ran the tool, or the platform that hosted the result?",
+      impact: "AI is moving faster than legislation. Courts are starting to work through these cases, but nothing definitive has been decided yet. These questions don't have clean answers.",
+      interests: "The challenge for policymakers is to protect rights holders without shutting down innovation, and to build rules that can actually keep up as the technology changes."
+    }
+  };
+
+  /* ── SOURCE TABS ── */
+  function selectSourceTab(el) {
+    document.querySelectorAll('.source-tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+      t.setAttribute('tabindex', '-1');
+    });
+    document.querySelectorAll('.source-panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    el.setAttribute('aria-selected', 'true');
+    el.setAttribute('tabindex', '0');
+    document.getElementById('panel-' + el.dataset.tab).classList.add('active');
+  }
+
+  function selectStakeholder(el) {
+    document.querySelectorAll('.stakeholder').forEach(s => {
+      s.classList.remove('active');
+      s.setAttribute('aria-selected', 'false');
+      s.setAttribute('tabindex', '-1');
+    });
+    el.classList.add('active');
+    el.setAttribute('aria-selected', 'true');
+    el.setAttribute('tabindex', '0');
+    document.getElementById('stakeholder-panel').setAttribute('aria-labelledby', 'stk-tab-' + el.dataset.key);
+    const data = stakeholderData[el.dataset.key];
+    document.getElementById('stakeholder-summary').textContent = data.summary;
+    document.getElementById('stakeholder-impact').textContent = data.impact;
+    document.getElementById('stakeholder-interests').textContent = data.interests;
+  }
+
+  selectStakeholder(document.querySelector('.stakeholder[data-key="artists"]'));
+
+  /* ── OPTIONS FOR ACTION ── */
+  function toggleOption(header) {
+    const body = header.nextElementSibling;
+    const toggle = header.querySelector('.option-toggle');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open');
+    toggle.classList.toggle('open', !isOpen);
+    header.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+  }
+
+  /* ── QUIZ ── */
+  let quizScore = 0;
+
+  function answer(el, qId, correct, feedback, qNum) {
+    const ul = document.getElementById(qId);
+    if (ul.dataset.done) return;
+    ul.dataset.done = '1';
+
+    ul.querySelectorAll('li').forEach(li => {
+      li.classList.add('disabled');
+      li.setAttribute('aria-disabled', 'true');
+      li.setAttribute('tabindex', '-1');
+      li.onclick = null;
+    });
+    el.classList.add(correct ? 'correct' : 'wrong');
+    if (correct) quizScore++;
+
+    const fb = document.getElementById(qId + '-feedback');
+    fb.textContent = feedback;
+    fb.style.display = 'block';
+
+    const step = document.getElementById('step-' + qNum);
+    step.classList.remove('active');
+    step.classList.add('done');
+
+    setTimeout(() => {
+      const btn = document.getElementById('qnext-' + qNum);
+      btn.style.display = 'block';
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 350);
+  }
+
+  function nextQuestion(num) {
+    document.getElementById('qcard-' + (num - 1)).style.display = 'none';
+    const next = document.getElementById('qcard-' + num);
+    next.style.display = 'block';
+    next.classList.add('quiz-card-entering');
+    setTimeout(() => next.classList.remove('quiz-card-entering'), 300);
+    document.getElementById('step-' + num).classList.add('active');
+    document.getElementById('quiz-counter').textContent = 'Question ' + num + ' of 5';
+    next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function answerKeydown(e, el) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+  }
+
+  function optionKeydown(e, header) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOption(header); }
+  }
+
+  function stakeholderKeydown(e, el) {
+    const tabs = Array.from(document.querySelectorAll('.stakeholder'));
+    const idx = tabs.indexOf(el);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = tabs[(idx + 1) % tabs.length];
+      selectStakeholder(next); next.focus();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+      selectStakeholder(prev); prev.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      selectStakeholder(tabs[0]); tabs[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      const last = tabs[tabs.length - 1];
+      selectStakeholder(last); last.focus();
+    }
+  }
+
+  function sourceTabKeydown(e, el) {
+    const tabs = Array.from(document.querySelectorAll('.source-tab'));
+    const idx = tabs.indexOf(el);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = tabs[(idx + 1) % tabs.length];
+      selectSourceTab(next); next.focus();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+      selectSourceTab(prev); prev.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      selectSourceTab(tabs[0]); tabs[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      const last = tabs[tabs.length - 1];
+      selectSourceTab(last); last.focus();
+    }
+  }
+
+  function showQuizResult() {
+    document.getElementById('qcard-5').style.display = 'none';
+    const result = document.getElementById('quiz-result');
+    result.style.display = 'block';
+
+    let headline, msg;
+    if (quizScore === 5) {
+      headline = 'Perfect Score!';
+      msg = 'A flawless 5 out of 5 — you know this issue cold.';
+    } else if (quizScore >= 3) {
+      headline = 'Well Done.';
+      msg = quizScore + ' out of 5 — solid. Check the Deeper Dive and Options sections for the questions you missed.';
+    } else {
+      headline = 'Keep Exploring.';
+      msg = quizScore + ' out of 5 — this is a complex topic. Scroll back through the Deeper Dive to fill in the gaps.';
+    }
+
+    document.getElementById('result-headline').textContent = headline;
+    document.getElementById('result-score-display').textContent = quizScore + ' / 5';
+    document.getElementById('result-text').textContent = msg;
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>
